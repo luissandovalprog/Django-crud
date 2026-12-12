@@ -1,0 +1,54 @@
+
+name: CI - Django CRUD
+
+on:
+  push:
+    branches:
+      - main
+      - evaluacion-4-seguro
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Instalar, comprobar y probar Django
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Clave temporal exclusiva para CI.
+    # No corresponde a la clave del entorno productivo.
+    env:
+      SECRET_KEY: "ci-only-secret-key-not-for-production-2026-9f4a7b2c8d6e1f3a"
+      DEBUG: "False"
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v7
+
+      - name: Configurar Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Comprobar dependencias
+        run: |
+          python -m pip check
+
+      - name: Verificar configuracion de Django
+        run: |
+          python manage.py check
+
+      - name: Ejecutar pruebas automatizadas
+        run: |
+          python manage.py test productos --verbosity 2
