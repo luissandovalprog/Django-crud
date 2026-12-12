@@ -20,11 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # Clave temporal exclusiva para CI.
-    # No corresponde a la clave del entorno productivo.
+    # Variables exclusivas del entorno de CI.
+    # No son las variables utilizadas en producción.
     env:
       SECRET_KEY: "ci-only-secret-key-not-for-production-2026-9f4a7b2c8d6e1f3a"
       DEBUG: "False"
+
+      # El cliente de pruebas utiliza HTTP local.
+      # En producción se conservará la redirección HTTPS.
+      SECURE_SSL_REDIRECT: "False"
 
     steps:
       - name: Descargar codigo del repositorio
