@@ -1,44 +1,27 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
-from django.views.generic import (
-    ListView,
-    DetailView,
-    CreateView,
-    UpdateView,
-    DeleteView,
-)
+
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
 
 from .models import Producto
-from .forms import ProductoForm
+from .serializers import ProductoSerializer
 
 
-class ProductoListView(LoginRequiredMixin, ListView):
-    model = Producto
-    template_name = "productos/producto_list.html"
-    context_object_name = "productos"
+class ProductoViewSet(viewsets.ModelViewSet):
 
+    serializer_class = ProductoSerializer
 
-class ProductoDetailView(LoginRequiredMixin, DetailView):
-    model = Producto
-    template_name = "productos/producto_detail.html"
-    context_object_name = "producto"
+    permission_classes = [
+        IsAuthenticated,
+    ]
 
+    def get_queryset(self):
 
-class ProductoCreateView(LoginRequiredMixin, CreateView):
-    model = Producto
-    form_class = ProductoForm
-    template_name = "productos/producto_form.html"
-    success_url = reverse_lazy("producto-list")
+        return Producto.objects.filter(
+            owner=self.request.user
+        ).order_by("-creado")
 
+    def perform_create(self, serializer):
 
-class ProductoUpdateView(LoginRequiredMixin, UpdateView):
-    model = Producto
-    form_class = ProductoForm
-    template_name = "productos/producto_form.html"
-    success_url = reverse_lazy("producto-list")
-
-
-class ProductoDeleteView(LoginRequiredMixin, DeleteView):
-    model = Producto
-    template_name = "productos/producto_confirm_delete.html"
-    success_url = reverse_lazy("producto-list")
+        serializer.save(
+            owner=self.request.user
+        )
