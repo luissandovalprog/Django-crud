@@ -5,7 +5,7 @@
 // CONFIGURACIÓN
 // --------------------------------------------------
 
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+const API_BASE_URL = "https://django-crud-eval4-api.onrender.com/api";
 
 const TOKEN_KEY = "crud_api_token";
 const USER_KEY = "crud_username";
