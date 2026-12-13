@@ -4,8 +4,15 @@ from django.urls import path, include
 
 from rest_framework.authtoken.views import obtain_auth_token
 
+from .health import healthz
+
 
 urlpatterns = [
+    path(
+        "healthz/",
+        healthz,
+        name="healthz",
+    ),
 
     path(
         "admin/",
@@ -22,5 +29,4 @@ urlpatterns = [
         "api/",
         include("productos.urls"),
     ),
-
 ]

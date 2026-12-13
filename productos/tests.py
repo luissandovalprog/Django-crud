@@ -15,7 +15,6 @@ User = get_user_model()
 class ProductoAPITests(APITestCase):
 
     def setUp(self):
-
         # Crear dos usuarios normales para las pruebas.
         self.usuario1 = User.objects.create_user(
             username="usuario1",
@@ -39,7 +38,6 @@ class ProductoAPITests(APITestCase):
         self.url_productos = reverse("producto-list")
 
     def autenticar_usuario(self, token):
-
         self.client.credentials(
             HTTP_AUTHORIZATION=f"Token {token.key}"
         )
@@ -49,7 +47,6 @@ class ProductoAPITests(APITestCase):
     # --------------------------------------------------
 
     def test_crear_producto_correctamente(self):
-
         self.autenticar_usuario(self.token1)
 
         datos = {
@@ -89,7 +86,6 @@ class ProductoAPITests(APITestCase):
     # --------------------------------------------------
 
     def test_rechazar_producto_con_precio_invalido(self):
-
         self.autenticar_usuario(self.token1)
 
         cantidad_inicial = Producto.objects.count()
@@ -127,7 +123,6 @@ class ProductoAPITests(APITestCase):
     # --------------------------------------------------
 
     def test_rechazar_solicitud_sin_autenticacion(self):
-
         response = self.client.get(
             self.url_productos
         )
@@ -142,7 +137,6 @@ class ProductoAPITests(APITestCase):
     # --------------------------------------------------
 
     def test_usuario_no_puede_acceder_a_producto_ajeno(self):
-
         producto = Producto.objects.create(
             owner=self.usuario1,
             nombre="Monitor privado",
@@ -223,4 +217,35 @@ class ProductoAPITests(APITestCase):
             Producto.objects.filter(
                 id=producto.id
             ).exists()
+        )
+
+    # --------------------------------------------------
+    # PRUEBA 5: ESTADO DEL SERVICIO Y BASE DE DATOS
+    # --------------------------------------------------
+
+    def test_healthz_retorna_estado_saludable(self):
+        response = self.client.get(
+            reverse("healthz")
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_200_OK,
+        )
+
+        datos = response.json()
+
+        self.assertEqual(
+            datos["status"],
+            "ok",
+        )
+
+        self.assertEqual(
+            datos["database"],
+            "connected",
+        )
+
+        self.assertIn(
+            "revision",
+            datos,
         )
