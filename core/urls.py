@@ -1,14 +1,32 @@
+
 from django.contrib import admin
 from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
+
+from rest_framework.authtoken.views import obtain_auth_token
+
+from .health import healthz
+
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("accounts/", include("django.contrib.auth.urls")),
-    path("", include("productos.urls")),
-]
+    path(
+        "healthz/",
+        healthz,
+        name="healthz",
+    ),
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
+
+    path(
+        "api/token/",
+        obtain_auth_token,
+        name="api-token-auth",
+    ),
+
+    path(
+        "api/",
+        include("productos.urls"),
+    ),
+]

@@ -1,8 +1,0 @@
-.env
-db.sqlite3
-.venv/
-venv/
-env/
-__pycache__/
-*.pyc
-.scannerwork/
