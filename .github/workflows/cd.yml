@@ -1,0 +1,88 @@
+name: CD - Render
+
+on:
+  workflow_run:
+    workflows: ["CI - Django CRUD"]
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Validar configuracion de Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          RENDER_SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::error::Falta configurar RENDER_DEPLOY_HOOK"
+            exit 1
+          fi
+
+          if [ -z "$RENDER_SERVICE_URL" ]; then
+            echo "::error::Falta configurar RENDER_SERVICE_URL"
+            exit 1
+          fi
+
+          case "$RENDER_SERVICE_URL" in
+            https://*) ;;
+            *)
+              echo "::error::La URL de Render debe utilizar HTTPS"
+              exit 1
+              ;;
+          esac
+
+      - name: Activar despliegue del commit aprobado
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          hook_url="$RENDER_DEPLOY_HOOK"
+
+          if [[ "$hook_url" == *\?* ]]; then
+            hook_url="${hook_url}&ref=${TARGET_SHA}"
+          else
+            hook_url="${hook_url}?ref=${TARGET_SHA}"
+          fi
+
+          curl --fail --silent --show-error \
+            --request POST "$hook_url"
+
+      - name: Verificar revision publicada
+        env:
+          RENDER_SERVICE_URL: ${{ vars.RENDER_SERVICE_URL }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          for attempt in $(seq 1 48); do
+            response=$(curl --silent --show-error --fail \
+              "$RENDER_SERVICE_URL/healthz/" 2>/dev/null || true)
+
+            if printf '%s' "$response" | jq -e \
+              --arg sha "$TARGET_SHA" \
+              '.status == "ok" and .revision == $sha' \
+              >/dev/null 2>&1; then
+
+              echo "Despliegue confirmado."
+              echo "Revision publicada: $TARGET_SHA"
+              exit 0
+            fi
+
+            echo "Esperando la publicacion en Render ($attempt/48)..."
+            sleep 10
+          done
+
+          echo "::error::Render no publico la revision esperada."
+          exit 1
