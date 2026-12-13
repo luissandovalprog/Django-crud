@@ -20,14 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # Variables exclusivas del entorno de CI.
-    # No son las variables utilizadas en producción.
     env:
       SECRET_KEY: "ci-only-secret-key-not-for-production-2026-9f4a7b2c8d6e1f3a"
       DEBUG: "False"
-
-      # El cliente de pruebas utiliza HTTP local.
-      # En producción se conservará la redirección HTTPS.
       SECURE_SSL_REDIRECT: "False"
 
     steps:
@@ -48,6 +43,14 @@ jobs:
       - name: Comprobar dependencias
         run: |
           python -m pip check
+
+      - name: Compilar Tailwind CSS
+        run: |
+          python manage.py tailwind build
+
+      - name: Recopilar archivos estaticos
+        run: |
+          python manage.py collectstatic --noinput
 
       - name: Verificar configuracion de Django
         run: |
