@@ -118,7 +118,7 @@ En una terminal, desde la carpeta raíz del repositorio y con el entorno virtual
 python manage.py runserver 127.0.0.1:8000
 ```
 
-La API local queda disponible en:
+La API local queda disponible en: 
 
 - API: `http://127.0.0.1:8000/api/`
 - Inicio de sesión por token: `http://127.0.0.1:8000/api/token/`
